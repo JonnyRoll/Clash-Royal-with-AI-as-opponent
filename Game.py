@@ -1,52 +1,66 @@
 import pygame
 from BackEnd import *
 from BackEnd.Arena import Arena
+from BackEnd.Troops.Knight import Knight
 
 pygame.init()
 
+class Game:
 
-def scale_image(image, screen):
-    """
-    Rescales the image compared to the size of the size of the screen (window) we want to put it on
-    """
-    w, h = image.get_size()
-    sw, sh = screen.get_size()
+    def __init__(self):
+        # initializing the main variables
+        self.screen = self.create_window(576, 1024)
+        self.clock = pygame.time.Clock()
+        self.arena : Arena = Arena()
+        # The ground (prevents unnecessary loops to redraw it many times)
+        self.ground = self.scale_image(self.arena.DrawGround())  # it never changes
+        self.running = True
 
-    scale = min(sw / w, sh / h)
+    def Run(self):
+        """Control the game loop"""
 
-    return pygame.transform.scale(
-        image, (int(w * scale), int(h * scale))
-    )
+        # test to see if the player will display on screen as expected
+        test : Knight = Knight(3.1, 2.2)
+        self.arena.stage[0][0].SpawnTroop(test)
+        while self.running:
+            for event in pygame.event.get():
+                if event.type == pygame.QUIT:
+                    self.running = False
+
+            self.screen.blit(self.ground)
+            self.screen.blit(self.arena.DisplayTroop())
+
+            pygame.display.flip() # displays the information
+            self.clock.tick(60)
 
 
-def create_window(width, height):
-    """Creates a window relative to the size of the screen we are on (scales it) """
-    w, h = pygame.display.get_desktop_sizes()[0]
-    scale = min(w / width, h / height) * 0.85
+    def scale_image(self, image):
+        """
+        Rescales the image compared to the size of the size of the screen (window) we want to put it on
+        """
+        w, h = image.get_size()
+        sw, sh = self.screen.get_size()
 
-    return pygame.display.set_mode(
-        (int(width * scale), int(height * scale))
-    )
+        scale = min(sw / w, sh / h)
+
+        return pygame.transform.scale(
+            image, (int(w * scale), int(h * scale))
+        )
 
 
-# initializing the main variables
-screen = create_window(576, 1024 )
-clock = pygame.time.Clock()
-arena = Arena()
+    def create_window(self, width, height):
+        """Creates a window relative to the size of the screen we are on (scales it) """
+        w, h = pygame.display.get_desktop_sizes()[0]
+        scale = min(w / width, h / height) * 0.85
 
-# The ground (prevents unnecessary loops to redraw it many times)
-ground = scale_image(arena.DrawGround(), screen) # it never changes
+        return pygame.display.set_mode(
+            (int(width * scale), int(height * scale))
+        )
 
-# the main loop of the game
-running = True
-while running:
-    for event in pygame.event.get():
-        if event.type == pygame.QUIT:
-            running = False
 
-    screen.blit(ground)
-
-    pygame.display.flip()
-    clock.tick(60)
+# This will run the game!
+if __name__ == "__main__":
+    game = Game()
+    game.Run()
 
 

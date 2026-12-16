@@ -6,3 +6,8 @@ class AGround (ABC):
     def Draw(self, colour : bool) -> pygame.Surface:
         pass
 
+    @abstractmethod
+    def isWater(self) -> bool:
+        pass
+
+

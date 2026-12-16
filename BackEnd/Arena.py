@@ -72,7 +72,7 @@ class Arena:
         allTroops : list[ATroop] = self.AllTroopsOnBoard()
 
         for troop in allTroops:
-            troopAccumulator.blit(troop.Draw(), (troop.col, troop.row))
+            troopAccumulator.blit(troop.Draw(), troop.coordinates)
 
         return troopAccumulator
 
@@ -80,11 +80,22 @@ class Arena:
 
     # region movement
 
-    def UpdatePlayerPositon(self, timeElapsed : float):
+    def UpdateTroopPositon(self, timeElapsed : float):
+        """Updates the position of each troop that currently exits on the board given the time passed since last frame"""
         allTroops : list[ATroop] = self.AllTroopsOnBoard()
 
         for troop in allTroops:
-            troop.UpdatePosition(timeElapsed)
+
+            possiblePosition = troop.NewPosition(timeElapsed)
+
+            if troop.canFly() or (not self.groundLayer[int(possiblePosition.y // 32)][int(possiblePosition.x // 32)].isWater()):
+                troop.UpdatePosition(possiblePosition)
+
+            elif not self.groundLayer[int(possiblePosition.y // 32)][int(troop.coordinates.x // 32)].isWater():
+                troop.UpdatePosition(pygame.Vector2(troop.coordinates.x , possiblePosition.y))
+
+            elif not self.groundLayer[int(troop.coordinates.y // 32)][int(possiblePosition.x // 32)].isWater():
+                troop.UpdatePosition(pygame.Vector2(possiblePosition.x, troop.coordinates.y))
 
     #end region
 

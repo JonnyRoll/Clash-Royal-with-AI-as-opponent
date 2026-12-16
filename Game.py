@@ -46,14 +46,14 @@ class Game:
             each operation will be doe per fram and movement will happen based on time passed since last call
         """
         self.screen.blit(self.ground)
-        self.arena.UpdatePlayerPositon(dt) # what should be passed is the number of seconds passed between both calls
+        self.arena.UpdateTroopPositon(dt) # what should be passed is the number of seconds passed between both calls
         self.screen.blit(self.arena.DisplayTroop())
 
     def Run(self):
         """Control the game loop, will be called in every fram"""
 
         # test to see if the player will display on screen as expected
-        test : Knight = Knight(240, 41.1)
+        test : Knight = Knight(pygame.Vector2(200,400))
         self.arena.spatialGrid[2][2].SpawnTroop(test)
 
         while self.running:

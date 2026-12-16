@@ -25,9 +25,15 @@ class ATroop (ABC):
     def canFly(self) -> bool:
         """Checks if this troop is a flyting troop"""
         pass
+
+    @abstractmethod
+    def CreateHitBox(self, position: pygame.Vector2) -> pygame.Rect:
+        """Creates a hitbox for this troop in reference to his center point"""
+        pass
     # end region
 
     # region public methods
+
     def UpdatePosition(self, newPosition :pygame.Vector2):
         """Updates this troops position to the given position"""
         self.coordinates = newPosition
@@ -36,7 +42,7 @@ class ATroop (ABC):
 
         self.relativeInfluenceConst = min(1.0, self.relativeInfluenceConst + timeElapsed * 0.5)  # updates the pull strenght of the pole
 
-        linePath = self.bezierFormula(pygame.Vector2(67, self.coordinates.y), pygame.Vector2(75,420))
+        linePath = self.bezierFormula(pygame.Vector2(67, self.coordinates.y), pygame.Vector2(120,510))
         trigAngles = self.Trig(linePath)
 
         newX = timeElapsed * self.speed * trigAngles.x + self.coordinates.x

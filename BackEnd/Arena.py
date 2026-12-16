@@ -10,6 +10,7 @@ from .Troops.ATroop import ATroop
 class Arena:
 
     def __init__(self):
+        self.waterTiles = []
         self.col = 18
         self.row = 32
         self.groundLayer = np.array(
@@ -28,13 +29,12 @@ class Arena:
     def RiverRows(self, startRowIndx: int):
         for row in range(2):
             for col in range(self.col):
-                self.groundLayer[row + startRowIndx, col] = Water()
-                self.MakeBridge(row + startRowIndx)
+                if col == 2 or col == 3 or col == 4:
+                    self.groundLayer[row + startRowIndx, col] = Grass()
+                else:
+                    self.groundLayer[row + startRowIndx, col] = Water()
+                    self.waterTiles.append(pygame.Rect(col * 32, (row + startRowIndx) * 32, 32, 32))
 
-    def MakeBridge(self, rowIndex: int):
-        for index in range(2, 5):
-            self.groundLayer[rowIndex, index] = Grass()
-            self.groundLayer[rowIndex, -(index + 1)] = Grass()
     # end region
 
     # region Display #
@@ -47,6 +47,16 @@ class Arena:
                 groundAccumulator.blit(self.groundLayer[row][col].Draw(colour), (col * self.row, row * self.row))
                 colour = not colour
             colour = not colour
+
+        #Drawing the water hit box
+        #parameter; surface to draw to, color, the position, outline thickness
+        for waterRect in self.waterTiles:
+            pygame.draw.rect(
+                groundAccumulator,
+                (255, 0, 0),
+                waterRect,
+                1
+            )
 
         return groundAccumulator
 
@@ -72,7 +82,17 @@ class Arena:
         allTroops : list[ATroop] = self.AllTroopsOnBoard()
 
         for troop in allTroops:
-            troopAccumulator.blit(troop.Draw(), troop.coordinates)
+            image = troop.Draw()
+            rect = image.get_rect(center = troop.coordinates) # makes the troop coordinates the center of the troop
+            troopAccumulator.blit(image, rect)
+
+            # draws the hit box for every troop (this should be in a method inside troop)
+            pygame.draw.rect(
+                troopAccumulator,
+                (255, 0, 0),
+                troop.CreateHitBox(troop.coordinates),
+                1
+            )
 
         return troopAccumulator
 
@@ -88,15 +108,13 @@ class Arena:
 
             possiblePosition = troop.NewPosition(timeElapsed)
 
-            if troop.canFly() or (not self.groundLayer[int(possiblePosition.y // 32)][int(possiblePosition.x // 32)].isWater()):
+            DiagonalHitbox = troop.CreateHitBox(possiblePosition)
+
+            # if there is no collision between this hit box and any hit box in the list then it will return -1; if collides will return first rect it collides with
+            if troop.canFly() or DiagonalHitbox.collidelist(self.waterTiles) == -1:
                 troop.UpdatePosition(possiblePosition)
-
-            elif not self.groundLayer[int(possiblePosition.y // 32)][int(troop.coordinates.x // 32)].isWater():
-                troop.UpdatePosition(pygame.Vector2(troop.coordinates.x , possiblePosition.y))
-
-            elif not self.groundLayer[int(troop.coordinates.y // 32)][int(possiblePosition.x // 32)].isWater():
+            else:
                 troop.UpdatePosition(pygame.Vector2(possiblePosition.x, troop.coordinates.y))
-
     #end region
 
 

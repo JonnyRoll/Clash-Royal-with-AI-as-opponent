@@ -47,13 +47,13 @@ class Game:
         """
         self.screen.blit(self.ground)
         self.arena.UpdateTroopPositon(dt) # what should be passed is the number of seconds passed between both calls
-        self.screen.blit(self.arena.DisplayTroop())
+        self.screen.blit(self.scale_image(self.arena.DisplayTroop()))
 
     def Run(self):
         """Control the game loop, will be called in every fram"""
 
         # test to see if the player will display on screen as expected
-        test : Knight = Knight(pygame.Vector2(200,400))
+        test : Knight = Knight(pygame.Vector2(200,600))
         self.arena.spatialGrid[2][2].SpawnTroop(test)
 
         while self.running:

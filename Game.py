@@ -17,8 +17,10 @@ def create_window(width, height):
 
 
 class Game:
+    """This class holds all the variables and the main game running loop """
 
     def __init__(self):
+        """Initializing the important variables for the game to run"""
         # initializing the main variables
         self.screen = create_window(576, 1024)
         self.clock = pygame.time.Clock()
@@ -29,7 +31,7 @@ class Game:
 
     def scale_image(self, image):
         """
-        Rescales the image compared to the size of the size of the screen (window) we want to put it on
+        Rescales the given image to fit withing this screen
         """
         w, h = image.get_size()
         sw, sh = self.screen.get_size()
@@ -42,20 +44,24 @@ class Game:
 
     def RunLoop(self, dt : float):
         """
-            this method will be called at every fram after making sure we didn't close the game!
-            each operation will be doe per fram and movement will happen based on time passed since last call
+        this method will be called at every fram after making sure we didn't close the game!
+        each operation will be doe per fram and movement will happen based on time passed since last call
         """
         self.screen.blit(self.ground)
         self.arena.UpdateTroopPositon(dt) # what should be passed is the number of seconds passed between both calls
-        self.screen.blit(self.scale_image(self.arena.DisplayTroop()))
+        self.screen.blit(self.scale_image(self.arena.DisplayAllTroops()))
+        self.screen.blit(self.scale_image(self.arena.DisplayAllHitBoxs())) # this is just to show all the hit box's so it's kinda just for testing
 
     def Run(self):
         """Control the game loop, will be called in every fram"""
 
         # test to see if the player will display on screen as expected
-        test : Knight = Knight(pygame.Vector2(200,600))
+        test : Knight = Knight(pygame.Vector2(250,550))
+        test1: Knight = Knight(pygame.Vector2(280, 10))
         self.arena.spatialGrid[2][2].SpawnTroop(test)
+        self.arena.spatialGrid[2][2].SpawnTroop(test1)
 
+        # the main loop (this runs every fram)
         while self.running:
             dt = self.clock.tick(60) / 1000.0  # see how many seconds elapsed ( has to called inside the loop)
 
@@ -64,7 +70,6 @@ class Game:
                     self.running = False
 
             self.RunLoop(dt)
-
             pygame.display.flip() # displays the information
             self.clock.tick(60)
 

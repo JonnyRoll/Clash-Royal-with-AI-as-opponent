@@ -14,6 +14,7 @@ class ATroop (ABC):
         self.coordinates : pygame.Vector2 = coordinates
         self.speed = speed
         self.relativeInfluenceConst = 1
+        self.hitbox = self.CreateHitBox(self.coordinates)
 
     # region abstract method
     @abstractmethod
@@ -34,15 +35,24 @@ class ATroop (ABC):
 
     # region public methods
 
+    def DetermineWhichBridge(self) -> pygame.Vector2:
+        """Check the distance between the troop and both bridges to see which one is closer, the troop will always move to the closer bridge"""
+        distanceLeft = self.coordinates.distance_squared_to(pygame.Vector2(120,510)) # the left bridge
+        distanceRight = self.coordinates.distance_squared_to(pygame.Vector2(470,510)) # the right bridge
+
+        return pygame.Vector2(120,510) if distanceLeft < distanceRight else pygame.Vector2(470,510)
+
     def UpdatePosition(self, newPosition :pygame.Vector2):
         """Updates this troops position to the given position"""
         self.coordinates = newPosition
+        self.hitbox = self.CreateHitBox(newPosition)
 
-    def NewPosition(self, timeElapsed : float) -> pygame.Vector2:
+    def FindNewPosition(self, timeElapsed : float, bridgePoint : pygame.Vector2) -> pygame.Vector2:
+        """Finds the position the player will move towards in the next fram"""
 
-        self.relativeInfluenceConst = min(1.0, self.relativeInfluenceConst + timeElapsed * 0.5)  # updates the pull strenght of the pole
+        self.relativeInfluenceConst = min(1.0, self.relativeInfluenceConst + timeElapsed * 0.5)  # updates the pull strength of the pole (curving the entity path)
 
-        linePath = self.bezierFormula(pygame.Vector2(67, self.coordinates.y), pygame.Vector2(120,510))
+        linePath = self.bezierFormula(pygame.Vector2(bridgePoint.x, self.coordinates.y), bridgePoint)
         trigAngles = self.Trig(linePath)
 
         newX = timeElapsed * self.speed * trigAngles.x + self.coordinates.x
@@ -64,7 +74,7 @@ class ATroop (ABC):
 
     def bezierFormula(self, controlPoint : pygame.Vector2, destination : pygame.Vector2) -> pygame.Vector2:
         """
-        Computes which points we will be moving towards using the bezier formula.
+        Computes which points we will be moving towards using the bezier formula. (return 0.1 % of the formula, so just next point)
         It allows you to compute the parameter of a line given a point which the line will be pulled towards
         """
         return (

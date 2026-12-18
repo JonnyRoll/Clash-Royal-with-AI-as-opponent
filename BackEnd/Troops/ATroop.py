@@ -116,19 +116,21 @@ class ATroop (AContent, ABC):
 
     # region movement
 
-    def Action(self, timeElapsed : float, waterTile : list[pygame.Rect]):
+    def Action(self, timeElapsed : float, waterTiles : list[pygame.Rect]):
         """Computes the action of the player in every fram of the game"""
-        self.Move(timeElapsed, waterTile)
+        self.Move(timeElapsed, waterTiles)
 
     def Move(self, timeElapsed : float, waterTile : list[pygame.Rect]):
         """Checks where this troop should move while ensuing they don't step on water"""
+
+        # FIXME: Troops can go over the bridge if the time passed is very large (example lag).
 
         # if the toop doesnt have a target he doesn't move
         if self.target is None:
             return
 
         # checks where the troop should move to on the next frame in this order, diagonally, vertically, or horizontally.
-        for candidate in (self.NextPosition(timeElapsed)):
+        for candidate in self.GetCandidatePositions(timeElapsed):
             if candidate == self.position:
                 continue
 
@@ -137,12 +139,12 @@ class ATroop (AContent, ABC):
                 self.UpdatePosition(candidate)
                 return
 
-    def NextPosition(self, timeElapsed : float) -> list[pygame.Vector2]:
+    def GetCandidatePositions(self, timeElapsed : float) -> list[pygame.Vector2]:
         """Finds the three next possible position the troop can be and returns them in a list"""
 
         # find the closest bridge to this troop (indicates where he would move to)
         closestBridgeX = min((112, 464), key=lambda x: abs(self.position.x - x))
-        singleAxisMovement = self.SingleAxisPixelMovement(timeElapsed, closestBridgeX)
+        singleAxisMovement = self.AxisDisplacement(timeElapsed, closestBridgeX)
 
         diagonalMove = self.FindNewPosition(timeElapsed, self.target.position)
         verticalMove = pygame.Vector2(self.position.x, self.position.y + singleAxisMovement.y)
@@ -151,7 +153,7 @@ class ATroop (AContent, ABC):
         return [diagonalMove, verticalMove, horizontalMove]
 
 
-    def SingleAxisPixelMovement(self, timeElapsed : float, closestBridgeX : int) -> pygame.Vector2:
+    def AxisDisplacement(self, timeElapsed : float, closestBridgeX : int) -> pygame.Vector2:
         """Finds the number of pixels this troop will move if he only moves on a single axis and keeps the other one constant"""
 
         pixelsMovedThisFram = self.speed * timeElapsed

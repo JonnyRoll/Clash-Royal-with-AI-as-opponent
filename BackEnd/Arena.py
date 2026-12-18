@@ -1,10 +1,8 @@
 import numpy as np
 import pygame
 
-from BackEnd.Troops import ATroop as ATroop
 from BackEnd.Ground import *
-from .SpacialGridCell import SpacialGridCell
-from .Troops.ATroop import ATroop
+from .Team import Team
 
 
 class Arena:
@@ -19,11 +17,8 @@ class Arena:
         )
         self.RiverRows(15)
 
-        # filling the array right away
-        self.spatialGrid = np.array(
-            [[SpacialGridCell() for _ in range(4)] for _ in range(8)],
-            dtype= SpacialGridCell
-        )
+        self.blueTeam = Team(True)
+        self.redTeam = Team(False)
 
     # region filling array
     def RiverRows(self, startRowIndx: int):
@@ -49,31 +44,36 @@ class Arena:
                 colour = not colour
             colour = not colour
 
+        pygame.draw.circle(groundAccumulator, (255, 0, 0), pygame.Vector2(288, 944), 7)
+
         return groundAccumulator
 
 
-    def AllTroopsOnBoard(self) -> list[ATroop]:
-        """Returns a list of all the trops currently on the board"""
-        # Accumulator : stores all the troops we have seen on the arena so far
-        allTroops: list[ATroop] = []
-
-        # clarifies that cell is a spacial grid cell
-        cell: SpacialGridCell
-        # goes threw every SpacialGridCell and says which entity is on the board
-        for cell in self.spatialGrid.flat:
-            allTroops.extend(cell.AllTroops())
-
-        return allTroops
-
-    def DisplayAllTroops(self) -> pygame.Surface:
+    def DisplayAllPieces(self) -> pygame.Surface:
         """Displays all the troops that are on the board"""
 
         # Accumulator : displays all the troops on the board thus far
         troopAccumulator = pygame.Surface((576, 1024), pygame.SRCALPHA)
 
-        for troop in self.AllTroopsOnBoard():
+        troopAccumulator.blit(self.DisplayAllTeamPieces(self.blueTeam))
+        troopAccumulator.blit(self.DisplayAllTeamPieces(self.redTeam))
+
+        return troopAccumulator
+
+
+    def DisplayAllTeamPieces(self, team : Team) -> pygame.Surface:
+
+        # Accumulator : displays all the troops on the board thus far
+        troopAccumulator = pygame.Surface((576, 1024), pygame.SRCALPHA)
+
+        for troop in team.Troops:
             image = troop.Draw()
-            rect = image.get_rect(center = troop.coordinates) # makes the troop coordinates the center of the troop
+            rect = image.get_rect(center=troop.position)  # makes the troop coordinates the center of the troop
+            troopAccumulator.blit(image, rect)
+
+        for tower in team.Towers:
+            image = tower.Draw()
+            rect = image.get_rect(center=tower.position)  # makes the troop coordinates the center of the troop
             troopAccumulator.blit(image, rect)
 
         return troopAccumulator
@@ -93,7 +93,15 @@ class Arena:
             )
 
         # display all the troop hit box in red
-        for troop in self.AllTroopsOnBoard():
+        for troop in self.blueTeam.Troops:
+            pygame.draw.rect(
+                hitBoxAccumulator,
+                (255, 0, 0),
+                troop.hitbox,
+                1
+            )
+
+        for troop in self.redTeam.Troops:
             pygame.draw.rect(
                 hitBoxAccumulator,
                 (255, 0, 0),
@@ -108,23 +116,14 @@ class Arena:
 
     # end region
 
-    # region movement
+    # region main Action per frame
 
-    def UpdateTroopPositon(self, timeElapsed : float):
-        """Updates the position of each troop that currently exits on the board given the time passed since last frame"""
+    def FrameAction(self, timeElapsed : float):
+        """This method will be called in every fram"""
+        for troop in self.blueTeam.Troops:
+            troop.findTarget(self.redTeam)
+            troop.Action(timeElapsed, self.waterTiles)
 
-        #goes threw every troop on the board and find where the position on the next fram will be
-        for troop in self.AllTroopsOnBoard():
-
-            possiblePosition = troop.FindNewPosition(timeElapsed, troop.DetermineWhichBridge())
-            # checks the new hit box of the player (ensure you don't go on water before actually doing the move)
-            newHitbox = troop.CreateHitBox(possiblePosition)
-
-            # if there is no collision between this hit box and any hit box in the list then it will return -1; if collides will return first rect it collides with
-            if troop.canFly() or newHitbox.collidelist(self.waterTiles) == -1:
-                troop.UpdatePosition(possiblePosition)
-            else:
-                troop.UpdatePosition(pygame.Vector2(possiblePosition.x, troop.coordinates.y))
-    #end region
+    # end region
 
 

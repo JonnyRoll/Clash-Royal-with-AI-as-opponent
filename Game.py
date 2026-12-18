@@ -1,5 +1,4 @@
 import pygame
-from BackEnd import *
 from BackEnd.Arena import Arena
 from BackEnd.Troops.Knight import Knight
 
@@ -48,18 +47,19 @@ class Game:
         each operation will be doe per fram and movement will happen based on time passed since last call
         """
         self.screen.blit(self.ground)
-        self.arena.UpdateTroopPositon(dt) # what should be passed is the number of seconds passed between both calls
-        self.screen.blit(self.scale_image(self.arena.DisplayAllTroops()))
+        self.arena.FrameAction(dt) # what should be passed is the number of seconds passed between both calls
+        self.screen.blit(self.scale_image(self.arena.DisplayAllPieces()))
         self.screen.blit(self.scale_image(self.arena.DisplayAllHitBoxs())) # this is just to show all the hit box's so it's kinda just for testing
 
     def Run(self):
         """Control the game loop, will be called in every fram"""
 
         # test to see if the player will display on screen as expected
-        test : Knight = Knight(pygame.Vector2(250,550))
-        test1: Knight = Knight(pygame.Vector2(280, 10))
-        self.arena.spatialGrid[2][2].SpawnTroop(test)
-        self.arena.spatialGrid[2][2].SpawnTroop(test1)
+        test : Knight = Knight(pygame.Vector2(200,550))
+        self.arena.blueTeam.SpawnTroop(test)
+
+        test1: Knight = Knight(pygame.Vector2(380, 250))
+        self.arena.redTeam.SpawnTroop(test1)
 
         # the main loop (this runs every fram)
         while self.running:

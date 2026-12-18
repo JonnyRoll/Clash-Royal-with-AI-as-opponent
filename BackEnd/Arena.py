@@ -3,6 +3,7 @@ import pygame
 
 from BackEnd.Ground import *
 from .Team import Team
+from .Troops.ATroop import ATroop
 
 
 class Arena:
@@ -110,19 +111,21 @@ class Arena:
             )
 
         return hitBoxAccumulator
-
-
-
-
     # end region
 
     # region main Action per frame
 
     def FrameAction(self, timeElapsed : float):
         """This method will be called in every fram"""
-        for troop in self.blueTeam.Troops:
-            troop.findTarget(self.redTeam)
+        for troop in self.AllTroops():
+            troop.findTarget(self.blueTeam) #FIXME: This is a critical error, a way around this is by making two loops (one fore each team but that's not a nice approach.
             troop.Action(timeElapsed, self.waterTiles)
+
+    def AllTroops(self) -> list[ATroop]:
+        """returns a list of all the troops from both teams"""
+        return self.blueTeam.Troops + self.redTeam.Troops
+
+
 
     # end region
 

@@ -5,15 +5,13 @@ from BackEnd.Towers.ATower import ATower
 
 class SideTower(ATower):
 
-    def __init__(self, blueTeam: bool, colPosition : int):
-        super().__init__(blueTeam)
-        self.position.x = colPosition
+    def __init__(self, coordinates : pygame.Vector2):
+        super().__init__(coordinates)
 
 
     def Draw(self, isBlueTeam : bool)-> pygame.Surface:
         """Draws the image associated with the KingTower"""
         return pygame.image.load("assets/Towers/sideTowerBlue.png").convert_alpha() if isBlueTeam else pygame.image.load("assets/Towers/sideTowerRed.png").convert_alpha()
 
-    def DefinPosition(self, blueTeam: bool) -> pygame.Vector2:
-        """Defins the y-axis position of the two side towers"""
-        return pygame.Vector2(0, 832) if blueTeam else pygame.Vector2(0, 192)
+    def CreateHitBox(self, coordinates: pygame.Vector2) -> pygame.Rect:
+        pass  # TODO Create the hit box for the side tower

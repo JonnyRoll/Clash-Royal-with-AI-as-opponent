@@ -14,64 +14,54 @@ if TYPE_CHECKING:
 
 class ATroop (AContent, ABC):
 
-    def __init__(self, coordinates : pygame.Vector2, speed : float, blueTeam : bool):
+    def __init__(self, coordinates : pygame.Vector2, speed : float):
         """
         Creates an instance of the parent of the troop
 
         coordinates ; the coordinates of the troop
         speed : the number of pixes the moves per second
-        relativeInfluenceConst : Determines the relative influence of the pole, current position and destination
+        relativeInfluenceConst : Determines the relative influence of the pole, current coordinates and destination
         """
-        self.position : pygame.Vector2 = coordinates
+        super().__init__(coordinates)
         self.speed = speed
         self.relativeInfluenceConst = 1
-        self.hitbox = self.CreateHitBox(self.position)
+        self.hitbox = self.CreateHitBox(self.coordinates)
         self.target = None
 
     # region abstract method
-    @abstractmethod
-    def Draw(self) -> pygame.Surface:
-        """Displays the troop"""
-        pass
 
     @abstractmethod
     def canFly(self) -> bool:
         """Checks if this troop is a flyting troop"""
         pass
 
-    @abstractmethod
-    def CreateHitBox(self, position: pygame.Vector2) -> pygame.Rect:
-        """Creates a hitbox for this troop in reference to his center point"""
-        pass
-
-
     # end region
 
     # region public methods
 
-    def UpdatePosition(self, newPosition :pygame.Vector2):
-        """Updates this troops position to the given position"""
-        self.position = newPosition
-        self.hitbox = self.CreateHitBox(newPosition)
+    def UpdateCoordinates(self, newCoordinates :pygame.Vector2):
+        """Updates this troops coordinates to the given coordinates"""
+        self.coordinates = newCoordinates
+        self.hitbox = self.CreateHitBox(newCoordinates)
 
-    def FindNewPosition(self, timeElapsed : float, bridgePoint : pygame.Vector2) -> pygame.Vector2:
-        """Finds the position the player will move towards in the next fram"""
+    def FindNewCoordinates(self, timeElapsed : float, bridgePoint : pygame.Vector2) -> pygame.Vector2:
+        """Finds the coordinates the player will move towards in the next fram"""
 
         self.relativeInfluenceConst = min(1.0, self.relativeInfluenceConst + timeElapsed * 0.5)  # updates the pull strength of the pole (curving the entity path)
 
-        linePath = self.bezierFormula(pygame.Vector2(bridgePoint.x, self.position.y), bridgePoint)
+        linePath = self.bezierFormula(pygame.Vector2(bridgePoint.x, self.coordinates.y), bridgePoint)
         trigAngles = self.Trig(linePath)
 
-        newX = timeElapsed * self.speed * trigAngles.x + self.position.x
-        newY = timeElapsed * self.speed * trigAngles.y + self.position.y
+        newX = timeElapsed * self.speed * trigAngles.x + self.coordinates.x
+        newY = timeElapsed * self.speed * trigAngles.y + self.coordinates.y
 
         return pygame.Vector2(newX, newY)
 
     def Trig(self, destination : pygame.Vector2) -> pygame.Vector2:
         """Finds the amount this troops needs to move in the x direction and in the y direction"""
 
-        dx = destination.x - self.position.x
-        dy = destination.y - self.position.y
+        dx = destination.x - self.coordinates.x
+        dy = destination.y - self.coordinates.y
         diagonalLine = ((dx ** 2) + (dy ** 2)) ** 0.5  # (a ** 2) + (b ** 2) = c ** 2
 
         xAngle = dx/diagonalLine
@@ -85,7 +75,7 @@ class ATroop (AContent, ABC):
         It allows you to compute the parameter of a line given a point which the line will be pulled towards
         """
         return (
-                (1 - self.relativeInfluenceConst) ** 2 * self.position
+                (1 - self.relativeInfluenceConst) ** 2 * self.coordinates
                 + 2 * (1 - self.relativeInfluenceConst) * self.relativeInfluenceConst * controlPoint
                 + self.relativeInfluenceConst ** 2 * destination
         )
@@ -101,12 +91,12 @@ class ATroop (AContent, ABC):
         closestEnemyDistance = float("inf")  # starting point is infinity so stm will always be closer...
         closestEnemy = None
         for enemyTroops in enemyTeam.Troops:
-            distance = self.position.distance_squared_to(enemyTroops.position)
+            distance = self.coordinates.distance_squared_to(enemyTroops.coordinates)
             closestEnemyDistance = min(closestEnemyDistance, distance)
             closestEnemy = enemyTroops if closestEnemyDistance == distance else closestEnemy
 
         for towers in enemyTeam.Towers:
-            distance = self.position.distance_squared_to(towers.position)
+            distance = self.coordinates.distance_squared_to(towers.coordinates)
             closestEnemyDistance = min(closestEnemyDistance, distance)
             closestEnemy = towers if closestEnemyDistance == distance else closestEnemy
 
@@ -130,25 +120,25 @@ class ATroop (AContent, ABC):
             return
 
         # checks where the troop should move to on the next frame in this order, diagonally, vertically, or horizontally.
-        for candidate in self.GetCandidatePositions(timeElapsed):
-            if candidate == self.position:
+        for candidate in self.GetCandidateCoordinates(timeElapsed):
+            if candidate == self.coordinates:
                 continue
 
             # if troops can fly water collision doesn't matter.
             if self.canFly() or self.CreateHitBox(candidate).collidelist(waterTile) == -1:
-                self.UpdatePosition(candidate)
+                self.UpdateCoordinates(candidate)
                 return
 
-    def GetCandidatePositions(self, timeElapsed : float) -> list[pygame.Vector2]:
-        """Finds the three next possible position the troop can be and returns them in a list"""
+    def GetCandidateCoordinates(self, timeElapsed : float) -> list[pygame.Vector2]:
+        """Finds the three next possible coordinates the troop can be and returns them in a list"""
 
         # find the closest bridge to this troop (indicates where he would move to)
-        closestBridgeX = min((112, 464), key=lambda x: abs(self.position.x - x))
+        closestBridgeX = min((112, 464), key=lambda x: abs(self.coordinates.x - x))
         singleAxisMovement = self.AxisDisplacement(timeElapsed, closestBridgeX)
 
-        diagonalMove = self.FindNewPosition(timeElapsed, self.target.position)
-        verticalMove = pygame.Vector2(self.position.x, self.position.y + singleAxisMovement.y)
-        horizontalMove = pygame.Vector2(self.position.x + singleAxisMovement.x, self.position.y)
+        diagonalMove = self.FindNewCoordinates(timeElapsed, self.target.coordinates)
+        verticalMove = pygame.Vector2(self.coordinates.x, self.coordinates.y + singleAxisMovement.y)
+        horizontalMove = pygame.Vector2(self.coordinates.x + singleAxisMovement.x, self.coordinates.y)
 
         return [diagonalMove, verticalMove, horizontalMove]
 
@@ -158,8 +148,8 @@ class ATroop (AContent, ABC):
 
         pixelsMovedThisFram = self.speed * timeElapsed
 
-        dy = self.target.position.y - self.position.y  # vertical distance between player and target
-        dx = closestBridgeX - self.position.x  # Horizontal distance between player and the closest bridge.
+        dy = self.target.coordinates.y - self.coordinates.y  # vertical distance between player and target
+        dx = closestBridgeX - self.coordinates.x  # Horizontal distance between player and the closest bridge.
 
         # the max distance this troop can move when moving one direction to progress on the board
         singleAxisMove = lambda axisDistance : max(-pixelsMovedThisFram, min(pixelsMovedThisFram, axisDistance))

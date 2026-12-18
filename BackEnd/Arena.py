@@ -69,12 +69,12 @@ class Arena:
 
         for troop in team.Troops:
             image = troop.Draw()
-            rect = image.get_rect(center=troop.position)  # makes the troop coordinates the center of the troop
+            rect = image.get_rect(center=troop.coordinates)  # makes the troop coordinates the center of the troop
             troopAccumulator.blit(image, rect)
 
         for tower in team.Towers:
             image = tower.Draw(team.colour)
-            rect = image.get_rect(center=tower.position)  # makes the troop coordinates the center of the troop
+            rect = image.get_rect(center=tower.coordinates)  # makes the troop coordinates the center of the troop
             troopAccumulator.blit(image, rect)
 
         return troopAccumulator

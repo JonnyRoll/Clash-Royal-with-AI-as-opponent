@@ -16,7 +16,10 @@ class Team:
         self.Towers : set[ATower] = self.CreateTowers()
 
     def CreateTowers(self) -> set:
-        return {KingTower(self.colour), SideTower(self.colour, 112), SideTower(self.colour, 464)}
+        return {
+            KingTower(pygame.Vector2(288, 944) if self.colour else pygame.Vector2(288, 65)),
+            SideTower(pygame.Vector2(112, 832) if self.colour else pygame.Vector2(112, 192)),
+            SideTower(pygame.Vector2(464, 832) if self.colour else pygame.Vector2(464, 192))}
 
     def SpawnTroop(self, troop : ATroop):
         self.Troops.append(troop)

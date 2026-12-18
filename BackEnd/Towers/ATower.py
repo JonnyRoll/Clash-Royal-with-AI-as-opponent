@@ -4,16 +4,8 @@ import pygame
 from BackEnd.AContent import AContent
 
 
-class ATower(AContent):
+class ATower(AContent, ABC):
 
-    def __init__(self, blueTeam : bool):
-        self.position : pygame.Vector2 = self.DefinPosition(blueTeam)
+    def __init__(self, coordinates : pygame.Vector2):
+        super().__init__(coordinates)
 
-    @abstractmethod
-    def Draw(self, isBlueTeam : bool) -> pygame.Surface:
-        """Displays the troop"""
-        pass
-
-    @abstractmethod
-    def DefinPosition(self, blueTeam: bool) -> pygame.Vector2:
-        pass

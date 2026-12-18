@@ -8,10 +8,9 @@ class ATower(AContent):
 
     def __init__(self, blueTeam : bool):
         self.position : pygame.Vector2 = self.DefinPosition(blueTeam)
-        self.blueTeam = blueTeam
 
     @abstractmethod
-    def Draw(self) -> pygame.Surface:
+    def Draw(self, isBlueTeam : bool) -> pygame.Surface:
         """Displays the troop"""
         pass
 

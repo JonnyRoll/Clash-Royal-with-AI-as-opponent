@@ -14,7 +14,7 @@ if TYPE_CHECKING:
 
 class ATroop (AContent, ABC):
 
-    def __init__(self, coordinates : pygame.Vector2, speed : float):
+    def __init__(self, coordinates : pygame.Vector2, speed : float, blueTeam : bool):
         """
         Creates an instance of the parent of the troop
 

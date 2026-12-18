@@ -9,9 +9,9 @@ class KingTower(ATower):
         super().__init__(blueTeam)
 
 
-    def Draw(self)-> pygame.Surface:
+    def Draw(self, isBlueTeam : bool)-> pygame.Surface:
         """Draws the image associated with the KingTower"""
-        return pygame.image.load("assets/Towers/BlueKingTower.png").convert_alpha() if self.blueTeam else pygame.image.load("assets/Towers/RedKingTower.png").convert_alpha()
+        return pygame.image.load("assets/Towers/BlueKingTower.png").convert_alpha() if isBlueTeam else pygame.image.load("assets/Towers/RedKingTower.png").convert_alpha()
 
     def DefinPosition(self, blueTeam: bool) -> pygame.Vector2:
         return pygame.Vector2(288, 944) if blueTeam else pygame.Vector2(288, 65)

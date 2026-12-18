@@ -73,7 +73,7 @@ class Arena:
             troopAccumulator.blit(image, rect)
 
         for tower in team.Towers:
-            image = tower.Draw()
+            image = tower.Draw(team.colour)
             rect = image.get_rect(center=tower.position)  # makes the troop coordinates the center of the troop
             troopAccumulator.blit(image, rect)
 
@@ -117,8 +117,15 @@ class Arena:
 
     def FrameAction(self, timeElapsed : float):
         """This method will be called in every fram"""
+
+        self.blueTeam.FindTargets(timeElapsed, self.redTeam, self.waterTiles)
+        self.redTeam.FindTargets(timeElapsed, self.blueTeam, self.waterTiles)
+
+        self.Action(timeElapsed)
+
+    def Action(self, timeElapsed : float):
+        """Does the required action for every content on the board currently. """
         for troop in self.AllTroops():
-            troop.findTarget(self.blueTeam) #FIXME: This is a critical error, a way around this is by making two loops (one fore each team but that's not a nice approach.
             troop.Action(timeElapsed, self.waterTiles)
 
     def AllTroops(self) -> list[ATroop]:

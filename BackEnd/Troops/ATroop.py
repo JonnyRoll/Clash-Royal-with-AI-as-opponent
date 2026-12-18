@@ -2,6 +2,7 @@ from abc import ABC, abstractmethod
 
 import math
 import pygame
+from numpy.ma.core import diagonal
 
 from BackEnd.AContent import AContent
 
@@ -116,6 +117,7 @@ class ATroop (AContent, ABC):
     # region movement
 
     def Action(self, timeElapsed : float, waterTile : list[pygame.Rect]):
+        """Computes the action of the player in every fram of the game"""
         self.Move(timeElapsed, waterTile)
 
     def Move(self, timeElapsed : float, waterTile : list[pygame.Rect]):
@@ -125,13 +127,42 @@ class ATroop (AContent, ABC):
         if self.target is None:
             return
 
-        pos = self.FindNewPosition(timeElapsed, self.target.position)
+        # checks where the troop should move to on the next frame in this order, diagonally, vertically, or horizontally.
+        for candidate in (self.NextPosition(timeElapsed)):
+            if candidate == self.position:
+                continue
 
-        # checks if the player should move diagonally, vertically or horizontally.
-        for possibleNewPosition in (pos, pygame.Vector2(self.position.x + self.speed * timeElapsed, pos.y), pygame.Vector2(pos.x, self.position.y)):
-
-            if self.canFly() or self.CreateHitBox(possibleNewPosition).collidelist(waterTile) == -1: # if the troop can fly or doesn't collide with water
-                self.UpdatePosition(possibleNewPosition)
+            # if troops can fly water collision doesn't matter.
+            if self.canFly() or self.CreateHitBox(candidate).collidelist(waterTile) == -1:
+                self.UpdatePosition(candidate)
                 return
+
+    def NextPosition(self, timeElapsed : float) -> list[pygame.Vector2]:
+        """Finds the three next possible position the troop can be and returns them in a list"""
+
+        # find the closest bridge to this troop (indicates where he would move to)
+        closestBridgeX = min((112, 464), key=lambda x: abs(self.position.x - x))
+        singleAxisMovement = self.SingleAxisPixelMovement(timeElapsed, closestBridgeX)
+
+        diagonalMove = self.FindNewPosition(timeElapsed, self.target.position)
+        verticalMove = pygame.Vector2(self.position.x, self.position.y + singleAxisMovement.y)
+        horizontalMove = pygame.Vector2(self.position.x + singleAxisMovement.x, self.position.y)
+
+        return [diagonalMove, verticalMove, horizontalMove]
+
+
+    def SingleAxisPixelMovement(self, timeElapsed : float, closestBridgeX : int) -> pygame.Vector2:
+        """Finds the number of pixels this troop will move if he only moves on a single axis and keeps the other one constant"""
+
+        pixelsMovedThisFram = self.speed * timeElapsed
+
+        dy = self.target.position.y - self.position.y  # vertical distance between player and target
+        dx = closestBridgeX - self.position.x  # Horizontal distance between player and the closest bridge.
+
+        # the max distance this troop can move when moving one direction to progress on the board
+        singleAxisMove = lambda axisDistance : max(-pixelsMovedThisFram, min(pixelsMovedThisFram, axisDistance))
+
+        return pygame.Vector2(singleAxisMove(dx), singleAxisMove(dy))
+
 
     # end region

@@ -14,4 +14,6 @@ class SideTower(ATower):
         return pygame.image.load("assets/Towers/sideTowerBlue.png").convert_alpha() if isBlueTeam else pygame.image.load("assets/Towers/sideTowerRed.png").convert_alpha()
 
     def CreateHitBox(self, coordinates: pygame.Vector2) -> pygame.Rect:
-        pass  # TODO Create the hit box for the side tower
+        rect = pygame.Rect(0, 0, 66, 96)  # (x, y, width, height)
+        rect.center = coordinates
+        return rect

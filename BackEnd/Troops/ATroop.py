@@ -14,7 +14,7 @@ if TYPE_CHECKING:
 
 class ATroop (AContent, ABC):
 
-    def __init__(self, coordinates : pygame.Vector2, speed : float):
+    def __init__(self, coordinates : pygame.Vector2, speed : float, radiusRange : int):
         """
         Creates an instance of the parent of the troop
 
@@ -22,10 +22,9 @@ class ATroop (AContent, ABC):
         speed : the number of pixes the moves per second
         relativeInfluenceConst : Determines the relative influence of the pole, current coordinates and destination
         """
-        super().__init__(coordinates)
+        super().__init__(coordinates, radiusRange)
         self.speed = speed
-        self.relativeInfluenceConst = 1
-        self.hitbox = self.CreateHitBox(self.coordinates)
+        self.relativeInfluenceConst = 0.1
         self.target = None
 
     # region abstract method
@@ -47,7 +46,7 @@ class ATroop (AContent, ABC):
     def FindNewCoordinates(self, timeElapsed : float, bridgePoint : pygame.Vector2) -> pygame.Vector2:
         """Finds the coordinates the player will move towards in the next fram"""
 
-        self.relativeInfluenceConst = min(1.0, self.relativeInfluenceConst + timeElapsed * 0.5)  # updates the pull strength of the pole (curving the entity path)
+        self.relativeInfluenceConst = min(1.0, self.relativeInfluenceConst + timeElapsed * 0.1)  # updates the pull strength of the pole (curving the entity path)
 
         linePath = self.bezierFormula(pygame.Vector2(bridgePoint.x, self.coordinates.y), bridgePoint)
         trigAngles = self.Trig(linePath)
@@ -92,7 +91,7 @@ class ATroop (AContent, ABC):
         closestEnemy = None
         for enemyTroops in enemyTeam.Troops:
             distance = self.coordinates.distance_squared_to(enemyTroops.coordinates)
-            closestEnemyDistance = min(closestEnemyDistance, distance)
+            closestEnemyDistance = distance if (distance < self.radiusRange**2 and distance < closestEnemyDistance) else closestEnemyDistance  # we use the square since we check square everywhere else
             closestEnemy = enemyTroops if closestEnemyDistance == distance else closestEnemy
 
         for towers in enemyTeam.Towers:

@@ -68,7 +68,7 @@ class Arena:
         troopAccumulator = pygame.Surface((576, 1024), pygame.SRCALPHA)
 
         for troop in team.Troops:
-            image = troop.Draw()
+            image = troop.Draw(team.colour)
             rect = image.get_rect(center=troop.coordinates)  # makes the troop coordinates the center of the troop
             troopAccumulator.blit(image, rect)
 
@@ -94,21 +94,23 @@ class Arena:
             )
 
         # display all the troop hit box in red
-        for troop in self.blueTeam.Troops:
+        for troop in self.AllTroops():
             pygame.draw.rect(
                 hitBoxAccumulator,
                 (255, 0, 0),
                 troop.hitbox,
                 1
             )
+            pygame.draw.circle(hitBoxAccumulator, (255, 50, 0), troop.coordinates, troop.radiusRange, 1)
 
-        for troop in self.redTeam.Troops:
+        for towers in self.redTeam.Towers | self.blueTeam.Towers:
             pygame.draw.rect(
                 hitBoxAccumulator,
                 (255, 0, 0),
-                troop.hitbox,
-                1
+                towers.hitbox,
+                3
             )
+            pygame.draw.circle(hitBoxAccumulator, (255, 50, 0), towers.coordinates, towers.radiusRange, 1)
 
         return hitBoxAccumulator
     # end region

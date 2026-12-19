@@ -57,9 +57,11 @@ class Game:
         # test to see if the player will display on screen as expected
         test : Knight = Knight(pygame.Vector2(200,550))
         self.arena.blueTeam.SpawnTroop(test)
+        test : Knight = Knight(pygame.Vector2(300,650))
+        self.arena.blueTeam.SpawnTroop(test)
 
-        #test1: Knight = Knight(pygame.Vector2(380, 250))
-        #self.arena.redTeam.SpawnTroop(test1)
+        test1: Knight = Knight(pygame.Vector2(380, 250))
+        self.arena.redTeam.SpawnTroop(test1)
 
         # the main loop (this runs every fram)
         while self.running:

@@ -14,4 +14,7 @@ class KingTower(ATower):
         return pygame.image.load("assets/Towers/BlueKingTower.png").convert_alpha() if isBlueTeam else pygame.image.load("assets/Towers/RedKingTower.png").convert_alpha()
 
     def CreateHitBox(self, coordinates: pygame.Vector2) -> pygame.Rect:
-        pass # TODO Create the hit box for the king tower
+        rect = pygame.Rect(0, 0, 128, 100)  # (x, y, width, height)
+        rect.center = coordinates
+        rect.move_ip(0, 10)  # readjusting the coordinate coordinates to fit the character
+        return rect

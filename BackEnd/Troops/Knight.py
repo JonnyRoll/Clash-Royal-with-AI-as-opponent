@@ -4,11 +4,11 @@ import pygame
 class Knight(ATroop):
 
     def __init__(self, coordinates : pygame.Vector2):
-        super().__init__(coordinates, 55)
+        super().__init__(coordinates, 55, 100)
 
-    def Draw(self)-> pygame.Surface:
+    def Draw(self, isBlueTeam : bool)-> pygame.Surface:
         """Draws the image associated with the knight based on which team (currently only one have to add the second one later)"""
-        return pygame.image.load("assets/Troops/Knight/Kinght.png").convert_alpha()
+        return pygame.image.load("assets/Troops/Knight/Kinght.png").convert_alpha()  #TODO: make this colour change based on the team colour
 
     def canFly(self) -> bool:
         """Checks if this troop is a flyting troop"""
